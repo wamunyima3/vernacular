@@ -25,8 +25,7 @@ const questions: { q: string; a: React.ReactNode }[] = [
     a: (
       <>
         Every item names its sources and their licences, and only sources that allow open
-        redistribution are published. The dataset&apos;s own licence (CC BY 4.0 is proposed) is set
-        out in{" "}
+        redistribution are published. The dataset itself is published under CC BY 4.0, set out in{" "}
         <Link href="/docs/licences" className={link}>
           Licences
         </Link>

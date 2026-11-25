@@ -27,4 +27,4 @@ Words, phrases, examples and reviews are contributed through the web app's contr
 
 ## Licence
 
-Code is MIT-licensed ([LICENSE](LICENSE)). The dataset will have its own open licence (CC BY 4.0 proposed; see §12 of the requirements). By contributing, you agree that your contribution is released under these licences.
+Code is MIT-licensed ([LICENSE](LICENSE)). The dataset will have its own open licence (CC BY 4.0). By contributing, you agree that your contribution is released under these licences.

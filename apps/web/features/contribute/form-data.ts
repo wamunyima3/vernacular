@@ -3,7 +3,8 @@ import type { Schemas } from "@vernacular/api-client"
 import { formText } from "@/lib/form-data"
 import { wordClassInput } from "@/lib/word-class"
 
-export const licenceError = "Agree to publish your contribution under the dataset licence."
+export const licenceError =
+  "Agree to publish your contribution under CC BY 4.0, the dataset licence."
 
 /** The example fields of a form, trimmed; either half may be empty. */
 export function exampleInput(form: FormData): Schemas["ExampleInput"] {

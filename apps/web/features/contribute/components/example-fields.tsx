@@ -61,7 +61,8 @@ export function LicenceAgreement({
         defaultChecked={checked}
       />
       <FieldLabel htmlFor={`${idPrefix}agree_to_licence`} className="font-normal">
-        I agree my contribution is published under the dataset licence, with my name as contributor.
+        I agree my contribution is published under CC BY 4.0, the dataset licence, with my name as
+        contributor.
       </FieldLabel>
     </Field>
   )

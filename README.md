@@ -74,4 +74,4 @@ The full rules are in [AGENTS.md](AGENTS.md).
 
 ## Licence
 
-Code: [MIT](LICENSE). The dataset will be published under its own open licence (CC BY 4.0 is proposed). Only sources that allow open redistribution go into it.
+Code: [MIT](LICENSE). The dataset will be published under its own open licence (CC BY 4.0). Only sources that allow open redistribution go into it.

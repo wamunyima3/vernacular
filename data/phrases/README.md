@@ -4,5 +4,5 @@ What each phrase pack (PHR-1) should say, in English. `make seed` loads it into 
 
 - **Format:** CSV with the header `pack,source_en,notes`. Packs: `greetings`, `numbers`, `dates`, `interface`, `health`, `money`.
 - **notes** tell translators the context, such as "button" or "said to someone leaving". Placeholders (`…`) are a Phase 2 feature (PHR-2).
-- **Licence:** same as the dataset (CC BY 4.0 proposed, P0-OUT-08).
+- **Licence:** same as the dataset (CC BY 4.0, P0-OUT-08).
 - Importing is idempotent; lines are matched by pack and English text.
