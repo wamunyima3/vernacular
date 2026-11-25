@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { LanguageField } from "@/components/language-field"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { FormSelect } from "@/components/form-select"
 import { capitalise } from "@/lib/utils"
 
 import { approve } from "../actions"
@@ -25,13 +25,12 @@ export function ApproveForm({ languages }: { languages: { code: string; name: st
         <LanguageField languages={languages} />
         <Field>
           <FieldLabel htmlFor="level">Level</FieldLabel>
-          <NativeSelect id="level" name="level" defaultValue="reviewer">
-            {reviewerLevels.map((l) => (
-              <NativeSelectOption key={l} value={l}>
-                {capitalise(l)}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+          <FormSelect
+            id="level"
+            name="level"
+            defaultValue="reviewer"
+            items={reviewerLevels.map((l) => ({ value: l, label: capitalise(l) }))}
+          />
         </Field>
         <Button type="submit" disabled={pending}>
           {pending ? "Approving…" : "Approve"}

@@ -18,6 +18,7 @@ import {
 import { Input } from "@/components/ui/input"
 import { LanguageField } from "@/components/language-field"
 import { WordClassFields } from "@/components/word-class-fields"
+import { CheckSkeleton, FieldSkeleton, ButtonSkeleton, Loading } from "@/components/skeletons"
 
 import { TrustBadge } from "../../trust/components/trust-badge"
 import { type ContributeState, contribute } from "../actions"
@@ -119,5 +120,25 @@ function Receipt({
         )}
       </CardContent>
     </Card>
+  )
+}
+
+/** The form's layout while languages and the session load. */
+export function ContributeFormSkeleton() {
+  return (
+    <Loading label="Loading the form">
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-5">
+          <FieldSkeleton />
+          <FieldSkeleton hint />
+          <FieldSkeleton />
+          <FieldSkeleton />
+          <FieldSkeleton />
+          <FieldSkeleton />
+          <CheckSkeleton />
+        </div>
+        <ButtonSkeleton className="w-32" />
+      </div>
+    </Loading>
   )
 }

@@ -4,6 +4,8 @@ import { ErrorCard } from "@/components/error-card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
+import { CheckSkeleton, Loading } from "@/components/skeletons"
 import { apiAs } from "@/lib/api"
 import { apiErrorMessage } from "@/lib/api-error"
 
@@ -55,5 +57,28 @@ export async function AccountDetails() {
         )}
       </CardContent>
     </Card>
+  )
+}
+
+/** The account card's layout while the session loads. */
+export function AccountDetailsSkeleton() {
+  return (
+    <Loading label="Loading your account">
+      <Card>
+        <CardHeader className="gap-2">
+          <Skeleton className="h-5 w-40" />
+          <Skeleton className="h-4 w-56" />
+        </CardHeader>
+        <CardContent className="flex flex-col gap-4">
+          <div className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
+            <Skeleton className="h-4 w-12" />
+            <Skeleton className="h-5 w-20 rounded-full" />
+            <Skeleton className="h-4 w-14" />
+            <Skeleton className="h-4 w-48" />
+          </div>
+          <CheckSkeleton />
+        </CardContent>
+      </Card>
+    </Loading>
   )
 }

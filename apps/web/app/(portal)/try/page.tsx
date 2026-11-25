@@ -1,11 +1,10 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
-import { Skeleton } from "@/components/ui/skeleton"
 import { parseMinStatus } from "@/lib/min-status"
 import { ErrorCard } from "@/components/error-card"
 import { getLanguages, isActive } from "@/features/languages/get-languages"
-import { TryForm, type TryQuery } from "@/features/try-it/components/try-form"
+import { TryForm, TryFormSkeleton, type TryQuery } from "@/features/try-it/components/try-form"
 import { TryResults, TryResultsSkeleton } from "@/features/try-it/components/try-results"
 
 export const metadata: Metadata = { title: "Try it" }
@@ -49,7 +48,7 @@ export default function TryPage(props: PageProps<"/try">) {
           are side by side.
         </p>
       </div>
-      <Suspense fallback={<Skeleton className="h-32 w-full" />}>
+      <Suspense fallback={<TryFormSkeleton />}>
         <Search {...props} />
       </Suspense>
     </div>

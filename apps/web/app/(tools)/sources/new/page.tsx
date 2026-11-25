@@ -3,10 +3,9 @@ import { sourcesAdminNote } from "@/features/sources/admin-note"
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
-import { Skeleton } from "@/components/ui/skeleton"
 import { sessionWithAdmin } from "@/features/auth/admin"
 import { createSource } from "@/features/sources/actions"
-import { SourceForm } from "@/features/sources/components/source-form"
+import { SourceForm, SourceFormSkeleton } from "@/features/sources/components/source-form"
 
 export const metadata: Metadata = { title: "Add source" }
 
@@ -20,7 +19,7 @@ export default function NewSourcePage() {
   return (
     <div className="flex max-w-xl flex-col gap-6">
       <h1 className="text-2xl font-semibold text-balance">Add source</h1>
-      <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+      <Suspense fallback={<SourceFormSkeleton />}>
         <NewSource />
       </Suspense>
     </div>

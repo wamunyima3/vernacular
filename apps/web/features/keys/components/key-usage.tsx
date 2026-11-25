@@ -14,6 +14,8 @@ import {
 } from "@/components/ui/table"
 import { apiErrorMessage } from "@/lib/api-error"
 import { formatCount, formatDate } from "@/lib/format"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Loading, StatTilesSkeleton, TableSkeleton } from "@/components/skeletons"
 
 import { apiForSession } from "../../auth/session"
 import { usageSummary } from "../usage"
@@ -109,5 +111,23 @@ export async function KeyUsage({ params }: { params: Promise<{ id: string }> }) 
         </Table>
       )}
     </div>
+  )
+}
+
+/** KeyUsage's layout while the usage loads: back link, title, four totals, the daily table. */
+export function KeyUsageSkeleton() {
+  return (
+    <Loading label="Loading key usage">
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-1">
+          <Skeleton className="h-4 w-20" />
+          <Skeleton className="h-8 w-56" />
+          <Skeleton className="h-4 w-80 max-w-full" />
+        </div>
+        <StatTilesSkeleton count={4} />
+        <Skeleton className="h-4 w-3/4" />
+        <TableSkeleton columns={5} rows={7} />
+      </div>
+    </Loading>
   )
 }

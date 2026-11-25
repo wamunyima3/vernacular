@@ -1,8 +1,8 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
+import { FormSkeleton, Loading } from "@/components/skeletons"
 import { ErrorCard } from "@/components/error-card"
-import { Skeleton } from "@/components/ui/skeleton"
 import { requireSession } from "@/features/auth/session"
 import { getLanguages, isActive } from "@/features/languages/get-languages"
 import { QualifyFlow } from "@/features/qualify/components/qualify-flow"
@@ -28,7 +28,13 @@ export default function QualifyPage() {
           language; a senior reviewer then confirms you.
         </p>
       </div>
-      <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" />}>
+      <Suspense
+        fallback={
+          <Loading label="Loading the test">
+            <FormSkeleton fields={1} />
+          </Loading>
+        }
+      >
         <Qualify />
       </Suspense>
     </div>

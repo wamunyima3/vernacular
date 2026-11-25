@@ -1,17 +1,24 @@
+import { Loading } from "@/components/skeletons"
 import { Skeleton } from "@/components/ui/skeleton"
 
-import { LanguageGrid } from "./language-grid"
-
-/** Structural placeholder matching LanguageList's layout. */
+/** LanguageList's layout while it loads: the summary sentence, then a wave of ruled rows. */
 export function LanguageListSkeleton() {
   return (
-    <div className="flex flex-col gap-3" aria-busy="true" aria-label="Loading languages">
-      <Skeleton className="h-4 w-16" />
-      <LanguageGrid>
-        {Array.from({ length: 4 }, (_, i) => (
-          <Skeleton key={i} className="h-36 rounded-xl" />
-        ))}
-      </LanguageGrid>
-    </div>
+    <Loading label="Loading languages">
+      <div className="flex flex-col gap-10">
+        <Skeleton className="h-6 w-full max-w-2xl" />
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-4 w-14" />
+          <ul className="divide-y border-y">
+            {[0, 1].map((i) => (
+              <li key={i} className="flex items-center justify-between gap-6 py-4">
+                <Skeleton className="h-6 w-56" />
+                <Skeleton className="h-5 w-36" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </Loading>
   )
 }

@@ -7,7 +7,9 @@ import { LanguageField } from "@/components/language-field"
 import { Button } from "@/components/ui/button"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { FormSelect } from "@/components/form-select"
+import { Loading } from "@/components/skeletons"
+import { Skeleton } from "@/components/ui/skeleton"
 
 export type TryQuery = { language: string; q: string; minStatus: Schemas["MinStatus"] }
 
@@ -50,19 +52,45 @@ export function TryForm({
           autoComplete="off"
         />
       </Field>
+      {/* The home page shows unchecked words too, each with its badge, so a first search finds something. */}
+      {compact && <input type="hidden" name="min_status" value="sourced" />}
       {!compact && (
         <Field>
           <FieldLabel htmlFor="min_status">Show</FieldLabel>
-          <NativeSelect id="min_status" name="min_status" defaultValue={query?.minStatus}>
-            {minStatuses.map((s) => (
-              <NativeSelectOption key={s.value} value={s.value}>
-                {s.label}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+          <FormSelect
+            id="min_status"
+            name="min_status"
+            defaultValue={query?.minStatus}
+            items={minStatuses}
+          />
         </Field>
       )}
       <Button type="submit">Search</Button>
     </form>
+  )
+}
+
+/** The form's shape while the language list loads: labels, fields and button in place. */
+export function TryFormSkeleton({ compact = false }: { compact?: boolean }) {
+  const field = (label: string) => (
+    <div className="flex flex-col gap-2">
+      <Skeleton className={cn("h-4", label)} />
+      <Skeleton className="h-8 w-full" />
+    </div>
+  )
+  return (
+    <Loading label="Loading the search">
+      <div
+        className={cn(
+          "grid gap-3 sm:items-end",
+          compact ? "sm:grid-cols-[10rem_1fr_auto]" : "sm:grid-cols-[10rem_1fr_14rem_auto]",
+        )}
+      >
+        {field("w-20")}
+        {field("w-12")}
+        {!compact && field("w-12")}
+        <Skeleton className="h-8 w-full sm:w-20" />
+      </div>
+    </Loading>
   )
 }

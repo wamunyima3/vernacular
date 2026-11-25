@@ -7,12 +7,11 @@ import { ErrorCard } from "@/components/error-card"
 import { SignInNotice } from "@/components/sign-in-notice"
 import { NoticeCard } from "@/components/notice-card"
 import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
 import { apiErrorMessage } from "@/lib/api-error"
 import { parseMinStatus } from "@/lib/min-status"
 import { apiForVisitor } from "@/features/auth/session"
 import { ClipList } from "@/features/audio/components/clip-list"
-import { EntryView } from "@/features/entries/components/entry-view"
+import { EntryView, EntryViewSkeleton } from "@/features/entries/components/entry-view"
 import { getLanguages, languageName } from "@/features/languages/get-languages"
 
 export const metadata: Metadata = { title: "Entry" }
@@ -64,7 +63,7 @@ async function Entry({ params, searchParams }: PageProps<"/entries/[id]">) {
 
 export default function EntryPage(props: PageProps<"/entries/[id]">) {
   return (
-    <Suspense fallback={<Skeleton className="h-96 w-full max-w-3xl" />}>
+    <Suspense fallback={<EntryViewSkeleton />}>
       <Entry {...props} />
     </Suspense>
   )

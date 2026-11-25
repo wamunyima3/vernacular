@@ -1,8 +1,7 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
-import { Skeleton } from "@/components/ui/skeleton"
-import { AccountDetails } from "@/features/auth/components/account-details"
+import { AccountDetails, AccountDetailsSkeleton } from "@/features/auth/components/account-details"
 import { CreateKeyForm } from "@/features/keys/components/create-key-form"
 import { SpeakerConsent } from "@/features/audio/components/speaker-consent"
 import { KeyList, KeyListSkeleton } from "@/features/keys/components/key-list"
@@ -13,7 +12,7 @@ export default function AccountPage() {
   return (
     <div className="flex max-w-xl flex-col gap-6">
       <h1 className="text-2xl font-semibold text-balance">Account</h1>
-      <Suspense fallback={<Skeleton className="h-40 w-full rounded-xl" />}>
+      <Suspense fallback={<AccountDetailsSkeleton />}>
         <AccountDetails />
       </Suspense>
       <section className="flex flex-col gap-4" aria-labelledby="keys">

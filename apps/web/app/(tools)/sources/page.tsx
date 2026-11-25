@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
-import { Skeleton } from "@/components/ui/skeleton"
+import { ButtonSkeleton, Loading, TableSkeleton } from "@/components/skeletons"
 import { SourcesOverview } from "@/features/sources/components/sources-overview"
 
 export const metadata: Metadata = { title: "Sources" }
@@ -16,7 +16,16 @@ export default function SourcesPage() {
           that is not listed here.
         </p>
       </div>
-      <Suspense fallback={<Skeleton className="h-64 w-full rounded-xl" />}>
+      <Suspense
+        fallback={
+          <Loading label="Loading sources">
+            <div className="flex flex-col gap-4">
+              <ButtonSkeleton />
+              <TableSkeleton columns={4} />
+            </div>
+          </Loading>
+        }
+      >
         <SourcesOverview />
       </Suspense>
     </div>

@@ -4,7 +4,7 @@ import { useState } from "react"
 
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { FormSelect } from "@/components/form-select"
 import { capitalise } from "@/lib/utils"
 import { partsOfSpeech } from "@/lib/word-class"
 
@@ -28,19 +28,16 @@ export function WordClassFields({
     <>
       <Field>
         <FieldLabel htmlFor={`${prefix}part_of_speech`}>Part of speech</FieldLabel>
-        <NativeSelect
+        <FormSelect
           id={`${prefix}part_of_speech`}
           name={`${prefix}part_of_speech`}
           value={pos}
-          onChange={(e) => setPos(e.target.value)}
-        >
-          {unsure && <NativeSelectOption value="">Not sure</NativeSelectOption>}
-          {partsOfSpeech.map((p) => (
-            <NativeSelectOption key={p} value={p}>
-              {capitalise(p)}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
+          onValueChange={setPos}
+          items={[
+            ...(unsure ? [{ value: "", label: "Not sure" }] : []),
+            ...partsOfSpeech.map((p) => ({ value: p, label: capitalise(p) })),
+          ]}
+        />
       </Field>
       {pos === "noun" && (
         <Field>

@@ -2,9 +2,11 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 
 import { ErrorCard } from "@/components/error-card"
-import { Skeleton } from "@/components/ui/skeleton"
 import { requireSession } from "@/features/auth/session"
-import { ContributeForm } from "@/features/contribute/components/contribute-form"
+import {
+  ContributeForm,
+  ContributeFormSkeleton,
+} from "@/features/contribute/components/contribute-form"
 import { correctionHref, correctingFrom } from "@/features/contribute/correcting"
 import { getLanguages, isActive } from "@/features/languages/get-languages"
 
@@ -52,7 +54,7 @@ export default function ContributePage({ searchParams }: PageProps<"/contribute"
           Words you add are checked by two native-speaker reviewers before anyone relies on them.
         </p>
       </div>
-      <Suspense fallback={<Skeleton className="h-96 w-full rounded-xl" />}>
+      <Suspense fallback={<ContributeFormSkeleton />}>
         <Contribute searchParams={searchParams} />
       </Suspense>
     </div>

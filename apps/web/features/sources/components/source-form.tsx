@@ -15,7 +15,8 @@ import {
   FieldSet,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
+import { FormSelect } from "@/components/form-select"
+import { FormSkeleton, Loading } from "@/components/skeletons"
 import { Textarea } from "@/components/ui/textarea"
 import { capitalise } from "@/lib/utils"
 
@@ -49,13 +50,12 @@ export function SourceForm({
         </Field>
         <Field>
           <FieldLabel htmlFor="kind">Kind</FieldLabel>
-          <NativeSelect id="kind" name="kind" defaultValue={source?.kind ?? "licensed"}>
-            {sourceKinds.map((k) => (
-              <NativeSelectOption key={k} value={k}>
-                {capitalise(k)}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+          <FormSelect
+            id="kind"
+            name="kind"
+            defaultValue={source?.kind ?? "licensed"}
+            items={sourceKinds.map((k) => ({ value: k, label: capitalise(k) }))}
+          />
         </Field>
         <Field>
           <FieldLabel htmlFor="rights_holder">Rights holder</FieldLabel>
@@ -112,5 +112,14 @@ export function SourceForm({
         {pending ? "Saving…" : submitLabel}
       </Button>
     </form>
+  )
+}
+
+/** The form's layout while the session and source load. */
+export function SourceFormSkeleton() {
+  return (
+    <Loading label="Loading the form">
+      <FormSkeleton fields={5} checks={allowedUses.length} textarea />
+    </Loading>
   )
 }

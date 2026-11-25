@@ -5,6 +5,8 @@ import Link from "next/link"
 
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
+import { Skeleton } from "@/components/ui/skeleton"
+import { Loading } from "@/components/skeletons"
 import { wordClassLabel } from "@/lib/word-class"
 
 import { AddExample } from "../../contribute/components/add-example"
@@ -144,5 +146,43 @@ export function EntryView({
         </dd>
       </dl>
     </article>
+  )
+}
+
+/** EntryView's layout while the entry loads: language, headword, two meanings, sources. */
+export function EntryViewSkeleton() {
+  return (
+    <Loading label="Loading the entry">
+      <div className="flex max-w-3xl flex-col gap-8">
+        <div className="flex flex-col gap-3">
+          <Skeleton className="h-4 w-16" />
+          <Skeleton className="h-10 w-56" />
+          <Skeleton className="h-4 w-40" />
+        </div>
+        <div className="flex flex-col gap-6">
+          {[0, 1].map((i) => (
+            <div key={i} className="flex gap-3">
+              <Skeleton className="h-5 w-4" />
+              <div className="flex flex-1 flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-6 w-40" />
+                  <Skeleton className="h-5 w-24 rounded-full" />
+                </div>
+                <Skeleton className="h-4 w-3/4" />
+                <div className="flex gap-1">
+                  <Skeleton className="h-7 w-20" />
+                  <Skeleton className="h-7 w-36" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <Separator />
+        <div className="grid gap-4 sm:grid-cols-[8rem_1fr]">
+          <Skeleton className="h-4 w-16" />
+          <Skeleton className="h-4 w-48" />
+        </div>
+      </div>
+    </Loading>
   )
 }

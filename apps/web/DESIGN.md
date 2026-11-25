@@ -94,7 +94,12 @@ Rounded rectangles at the `--radius` scale (0.625rem base) for cards, inputs and
 ## Components
 
 - **Trust badge** (`features/trust/components/trust-badge.tsx`): the label always names the status, and colour is a second signal. Verified: solid green. Reviewed once: green tint. From source: grey outline. Machine: dashed amber outline. Disputed: red tint.
-- Buttons, inputs, selects, checkboxes, tabs and dialogs come from `components/ui`; destructive actions confirm in an AlertDialog.
+- **Trust trail** (`features/home/components/trust-trail.tsx`): the three-step ladder (from a source, one speaker, a second speaker). With a word's status it shows how far that word has got; without one it explains the steps. It is the home page's signature, so the steps are drawn this way wherever they are shown.
+- **Specimen** (`features/home/components/specimen.tsx`): one real word live from the API, with its badge, trail, source and review count, and the request that fetched it in a Mono strip. Never sample data.
+- **Dropdowns** use `FormSelect` (`components/form-select.tsx`), a Base UI Select that posts with its form. No native `<select>`.
+- **Loading** placeholders take the shape of what they stand in for, built from `components/skeletons.tsx` (field, check, button, table, stat tiles, heading) and wrapped in `Loading`, which announces the wait. No bare grey blocks.
+- **Lists of things** (languages, sources) are rows between hairline rules, not cards.
+- Buttons, inputs, checkboxes, tabs and dialogs come from `components/ui`; destructive actions confirm in an AlertDialog.
 
 ## Do's and Don'ts
 

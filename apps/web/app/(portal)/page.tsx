@@ -1,61 +1,188 @@
 import Link from "next/link"
+import { ArrowRight } from "lucide-react"
 import { Suspense } from "react"
 
 import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
-
-import { getLanguages, isActive } from "@/features/languages/get-languages"
-import { TryForm } from "@/features/try-it/components/try-form"
+import { ExampleTabs } from "@/features/docs/components/example-tabs"
+import { Faq } from "@/features/home/components/faq"
+import { Section } from "@/features/home/components/section"
+import { Specimen, SpecimenSkeleton } from "@/features/home/components/specimen"
+import { TrustTrail } from "@/features/home/components/trust-trail"
+import { getLanguages, isActive, languageName } from "@/features/languages/get-languages"
 import { LanguageList } from "@/features/languages/components/language-list"
 import { LanguageListSkeleton } from "@/features/languages/components/language-list-skeleton"
+import { TryForm, TryFormSkeleton } from "@/features/try-it/components/try-form"
 
-/** The home page's search box; LanguageList below reports a loading failure. */
-async function TryBox() {
+const keyHref = "/sign-up?next=/account"
+const contributeHref = "/sign-up?next=/contribute"
+
+/** The working search, then the live word it would find. */
+async function HeroDemo() {
   const result = await getLanguages()
-  return result.ok ? <TryForm languages={result.languages.filter(isActive)} compact /> : null
+  return (
+    <div className="flex flex-col gap-4">
+      {result.ok && (
+        <div className="rounded-xl border bg-card p-4 text-left sm:p-5">
+          <TryForm languages={result.languages.filter(isActive)} compact />
+        </div>
+      )}
+      <Suspense fallback={<SpecimenSkeleton />}>
+        <Specimen languageName={languageName(result, "bem")} />
+      </Suspense>
+    </div>
+  )
 }
+
+function HeroDemoSkeleton() {
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="rounded-xl border bg-card p-4 sm:p-5">
+        <TryFormSkeleton compact />
+      </div>
+      <SpecimenSkeleton />
+    </div>
+  )
+}
+
+const promises = [
+  {
+    title: "Every word shows its work",
+    body: "Sources, licences and review counts come with every item, so your app can decide what to trust.",
+  },
+  {
+    title: "Pin a release",
+    body: "Dataset releases are versioned. Pin one and the words under your app never change by surprise.",
+  },
+  {
+    title: "Machine output is labelled",
+    body: "Ask for machine translation and it arrives marked as machine, never mixed in with verified words.",
+  },
+]
 
 export default function HomePage() {
   return (
-    <div className="flex flex-col gap-12">
-      <section className="flex max-w-2xl flex-col gap-4">
-        <h1 className="text-3xl font-semibold text-balance sm:text-4xl">
-          Verified words and phrases for Zambian languages
-        </h1>
-        <p className="text-lg text-pretty text-muted-foreground">
-          A public API for Bemba, Nyanja and the other regional languages. Nothing is marked
-          verified until two native speakers have accepted it, and machine output is always
-          labelled.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <Button nativeButton={false} render={<Link href="/sign-up?next=/account" />}>
-            Get an API key
+    <div className="flex flex-col">
+      <section className="flex flex-col items-center gap-8 pb-16 text-center sm:pb-20">
+        <div className="flex max-w-3xl flex-col items-center gap-4">
+          <h1 className="text-4xl font-bold text-balance sm:text-6xl">
+            Zambian languages, checked by the people who speak them
+          </h1>
+          <p className="max-w-2xl text-lg text-pretty text-muted-foreground sm:text-xl">
+            An open API of words and phrases in Bemba, Nyanja and more. Every word shows where it
+            came from, and none is called verified until two native speakers agree.
+          </p>
+        </div>
+        <div className="w-full max-w-3xl">
+          <Suspense fallback={<HeroDemoSkeleton />}>
+            <HeroDemo />
+          </Suspense>
+        </div>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Button size="lg" nativeButton={false} render={<Link href={keyHref} />}>
+            Get a free API key
           </Button>
-          <Button variant="outline" nativeButton={false} render={<Link href="/credits" />}>
-            See who checks the words
+          <Button
+            size="lg"
+            variant="outline"
+            nativeButton={false}
+            render={<Link href="/docs/tutorial" />}
+          >
+            Read the quickstart
           </Button>
         </div>
       </section>
 
-      <section
-        aria-labelledby="try-heading"
-        className="flex max-w-3xl flex-col gap-4 rounded-xl border p-4 sm:p-6"
+      <Section
+        id="how-heading"
+        title="How a word becomes verified"
+        lead="Machine translation guesses. Vernacular keeps the evidence, one step at a time."
       >
-        <h2 id="try-heading" className="text-xl font-semibold text-balance">
-          Try it
-        </h2>
-        <Suspense fallback={<Skeleton className="h-16 w-full" />}>
-          <TryBox />
-        </Suspense>
-      </section>
+        <TrustTrail />
+      </Section>
 
-      <section aria-labelledby="languages-heading" className="flex flex-col gap-6">
-        <h2 id="languages-heading" className="text-xl font-semibold text-balance">
-          Languages
-        </h2>
+      <Section
+        id="developers-heading"
+        title="One request away"
+        lead="Search a dictionary from your own code. Each example below is run against the API before it ships."
+      >
+        <div className="flex flex-col gap-10">
+          <div className="min-w-0">
+            <ExampleTabs />
+          </div>
+          <ul className="grid gap-6 sm:grid-cols-3">
+            {promises.map((p) => (
+              <li key={p.title} className="flex flex-col gap-1">
+                <h3 className="font-bold text-balance">{p.title}</h3>
+                <p className="text-sm text-pretty text-muted-foreground">{p.body}</p>
+              </li>
+            ))}
+          </ul>
+          <Link
+            href="/docs/api"
+            className="inline-flex items-center gap-1 self-start font-medium underline-offset-4 hover:underline"
+          >
+            Browse the API reference <ArrowRight aria-hidden className="size-4" />
+          </Link>
+        </div>
+      </Section>
+
+      <Section
+        id="languages-heading"
+        title="Languages"
+        lead="Live from the API. Bemba and Nyanja first, then the other regional languages as their reviewers come together."
+      >
         <Suspense fallback={<LanguageListSkeleton />}>
           <LanguageList />
         </Suspense>
+      </Section>
+
+      <Section
+        id="community-heading"
+        title="Built by the people who speak them"
+        lead="Volunteers add words, examples and pronunciations, and check each other's work. Everyone whose work is accepted can be credited by name."
+      >
+        <div className="flex flex-wrap gap-3">
+          <Button nativeButton={false} render={<Link href={contributeHref} />}>
+            Contribute words
+          </Button>
+          <Button variant="outline" nativeButton={false} render={<Link href="/qualify" />}>
+            Become a reviewer
+          </Button>
+          <Button variant="ghost" nativeButton={false} render={<Link href="/credits" />}>
+            See the contributors
+          </Button>
+        </div>
+      </Section>
+
+      <Section id="faq-heading" title="Questions">
+        <Faq />
+      </Section>
+
+      <section
+        aria-labelledby="close-heading"
+        className="mt-4 flex flex-col items-start gap-8 rounded-2xl border p-8 sm:p-12"
+      >
+        <h2 id="close-heading" className="max-w-2xl text-3xl font-bold text-balance sm:text-4xl">
+          Build with Zambian languages, or help them be heard correctly
+        </h2>
+        <div className="grid w-full gap-6 sm:grid-cols-2">
+          <div className="flex flex-col items-start gap-3">
+            <p className="text-pretty text-muted-foreground">
+              For developers: a free key and your first request in five minutes.
+            </p>
+            <Button size="lg" nativeButton={false} render={<Link href={keyHref} />}>
+              Get a free API key
+            </Button>
+          </div>
+          <div className="flex flex-col items-start gap-3">
+            <p className="text-pretty text-muted-foreground">
+              For native speakers: add and check words in your language.
+            </p>
+            <Button size="lg" nativeButton={false} render={<Link href={contributeHref} />}>
+              Start contributing
+            </Button>
+          </div>
+        </div>
       </section>
     </div>
   )
