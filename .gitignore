@@ -35,3 +35,6 @@ apps/api/bin/
 __pycache__/
 .pytest_cache/
 .ruff_cache/
+
+# Impeccable design-review output (screenshots, mocks, briefs)
+.impeccable/

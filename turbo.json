@@ -8,7 +8,9 @@
     },
     "build": {
       "dependsOn": ["^build", "^gen"],
-      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+      "outputs": [".next/**", "!.next/cache/**", "dist/**"],
+      "env": ["API_URL", "PUBLIC_API_URL", "BUILD_WITHOUT_API", "BETTER_AUTH_URL"],
+      "passThroughEnv": ["BETTER_AUTH_SECRET", "DATABASE_URL", "WEB_API_KEY"]
     },
     "lint": { "dependsOn": ["^gen"] },
     "typecheck": { "dependsOn": ["^gen"] },
