@@ -10,6 +10,8 @@ DATABASE_URL ?= postgres://vernacular:vernacular@localhost:5432/vernacular?sslmo
 BLOB_URL     ?= file://$(CURDIR)/.data/blobs?create_dir=true
 API_DIR      := apps/api
 # Go dev tools are pinned in apps/api/tools/go.mod, outside the app's own go.mod.
+# Pin GOTOOLCHAIN to match go.mod and CI so codegen output stays deterministic.
+GOTOOLCHAIN  ?= go1.26.0
 GO_TOOL      := go tool -modfile=tools/go.mod
 COMPOSE      := docker compose -f deploy/docker-compose.yml
 GOOSE        := $(GO_TOOL) goose -dir db/migrations postgres "$(DATABASE_URL)"
