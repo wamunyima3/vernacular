@@ -38,3 +38,6 @@ __pycache__/
 
 # Impeccable design-review output (screenshots, mocks, briefs)
 .impeccable/
+
+# Local task tracker
+tasks.md
