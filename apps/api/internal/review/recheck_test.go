@@ -39,6 +39,13 @@ func admin(t *testing.T) context.Context {
 func sampled(t *testing.T) (*review.Service, pgx.Tx, uuid.UUID) {
 	tx := dbtest.Tx(t)
 	water, _ := fixture(t, tx)
+	// Both machine sources share one transaction's now(), so make Claude's row
+	// older for deterministic item_batches selection regardless of random UUIDs.
+	if _, err := tx.Exec(t.Context(), `
+		UPDATE item_sources SET created_at = created_at - interval '1 second'
+		WHERE item_id = $1 AND reference = 'c1'`, water); err != nil {
+		t.Fatal(err)
+	}
 	svc := review.NewService(tx)
 	decide(t, svc, "r1", water, accept)
 	decide(t, svc, "r2", water, accept)
