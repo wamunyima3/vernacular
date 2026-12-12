@@ -1,3 +1,4 @@
+import type { Schemas } from "@vernacular/api-client"
 import Link from "next/link"
 
 import { CopyButton } from "@/components/copy-button"
@@ -76,27 +77,46 @@ export async function TranslationResult({
           .
         </Message>
       )
-    case "machine": {
-      const m = result.machine
+    case "machine":
+      return <MachineAnswer machine={result.machine} lang={query.to} />
+    case "parts":
       return (
-        <div className="flex flex-col gap-3">
-          <p className="text-3xl font-bold text-pretty" lang={query.to}>
-            {m.translation}
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <TrustBadge status="machine" />
-            <CopyButton text={m.translation} label="Copy the translation" size="sm" />
+        <div className="flex flex-col gap-6">
+          {result.machine ? (
+            <MachineAnswer machine={result.machine} lang={query.to} />
+          ) : (
+            <Message title={`No ${targetName} translation for the whole of this yet`}>
+              The dataset holds words and short phrases, not sentences. Below are the words it knows
+              from your text; check the grammar with a speaker before you use them together.
+            </Message>
+          )}
+          <div className="flex flex-col gap-2 border-t pt-4">
+            <h3 className="text-sm font-medium text-muted-foreground">Word by word</h3>
+            <ul className="flex flex-col divide-y">
+              {result.parts.slice(0, 8).map((r, i) => (
+                <li
+                  key={`${r.entryId ?? r.text}-${i}`}
+                  className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-2"
+                >
+                  <span className="text-muted-foreground">{r.matched}</span>
+                  <span aria-hidden className="text-muted-foreground">
+                    →
+                  </span>
+                  <span className="text-lg font-medium" lang={r.lang}>
+                    {r.text}
+                  </span>
+                  <TrustBadge status={r.trust.status} />
+                  {r.entryId && (
+                    <Link href={`/entries/${r.entryId}`} className={`text-sm ${link}`}>
+                      Open
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
           </div>
-          <p className="text-sm text-pretty text-muted-foreground">
-            Machine translation by {m.model}, not checked by any person. Its use is covered by the{" "}
-            <Link href="/docs/terms#machine-translation" className={link}>
-              terms of use
-            </Link>
-            .
-          </p>
         </div>
       )
-    }
     case "found": {
       const { best, others } = result
       return (
@@ -144,6 +164,34 @@ export async function TranslationResult({
       )
     }
   }
+}
+
+/** A machine translation: always badged as machine, with the model named and the terms linked. */
+function MachineAnswer({
+  machine,
+  lang,
+}: {
+  machine: Schemas["MachineTranslation"]
+  lang: string
+}) {
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-3xl font-bold text-pretty" lang={lang}>
+        {machine.translation}
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <TrustBadge status="machine" />
+        <CopyButton text={machine.translation} label="Copy the translation" size="sm" />
+      </div>
+      <p className="text-sm text-pretty text-muted-foreground">
+        Machine translation by {machine.model}, not checked by any person. Its use is covered by the{" "}
+        <Link href="/docs/terms#machine-translation" className={link}>
+          terms of use
+        </Link>
+        .
+      </p>
+    </div>
+  )
 }
 
 function Message({ title, children }: { title: string; children: React.ReactNode }) {

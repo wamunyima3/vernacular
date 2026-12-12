@@ -8,6 +8,8 @@ import { apiForVisitor } from "../auth/session"
 
 export const english = "eng"
 
+const articles = new Set(["the", "a", "an"])
+
 export type TranslateQuery = { from: string; to: string; text: string }
 
 /** One candidate answer: the words in the target language, and the evidence for them. */
@@ -19,14 +21,28 @@ export type Rendering = {
   entryId?: string
   /** What it was matched on, such as the English meaning. */
   note: string
+  /** The source-language text it translates, to tell a whole match from a part. */
+  matched: string
 }
 
 export type Translation =
   | { kind: "found"; best: Rendering; others: Rendering[] }
   | { kind: "machine"; machine: Schemas["MachineTranslation"] }
+  /** Nothing translates the whole text, but the dictionary knows some of its words. */
+  | { kind: "parts"; parts: Rendering[]; machine?: Schemas["MachineTranslation"] }
   | { kind: "none" }
   | { kind: "sign-in" }
   | { kind: "error"; message: string }
+
+/** Text compared the way a reader would: case, accents, punctuation and spacing ignored. */
+export const normalise = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}' ]+/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim()
 
 /**
  * Translates as the visitor, best evidence first: a verified phrase (POST /v1/translate),
@@ -45,26 +61,69 @@ export async function translate({ from, to, text }: TranslateQuery): Promise<Tra
     lang: to,
     trust: t.phrase.trust,
     note: "Verified phrase",
+    matched: text,
   }))
 
-  const words = await api.GET("/v1/lookup", {
-    params: { query: { q: text, from, to: [to], min_status: portalMinStatus, limit: 6 } },
-  })
-  if (!words.data) return { kind: "error", message: words.error.message }
   const fromEnglish = from === english
-  const wordRenderings = words.data.data.flatMap((c) =>
-    c.entries.map((entry): Rendering => ({
-      // English → language: the word; language → English: its English meaning.
-      text: fromEnglish ? entry.headword : c.concept.gloss_en,
-      lang: fromEnglish ? entry.language : english,
-      trust: entry.senses[0]?.trust ?? entry.trust,
-      entryId: entry.id,
-      note: fromEnglish ? `For “${c.concept.gloss_en}”` : `From “${entry.headword}”`,
-    })),
-  )
+  /** Dictionary words for q (GET /v1/lookup), each read as a rendering into the target. */
+  const lookup = async (q: string, limit: number) => {
+    const { data, error } = await api.GET("/v1/lookup", {
+      params: { query: { q, from, to: [to], min_status: portalMinStatus, limit } },
+    })
+    if (!data) throw new Error(error.message)
+    return data.data.flatMap((c) =>
+      c.entries.map((entry): Rendering => ({
+        // English → language: the word; language → English: its English meaning.
+        text: fromEnglish ? entry.headword : c.concept.gloss_en,
+        lang: fromEnglish ? entry.language : english,
+        trust: entry.senses[0]?.trust ?? entry.trust,
+        entryId: entry.id,
+        note: fromEnglish ? `For “${c.concept.gloss_en}”` : `From “${entry.headword}”`,
+        matched: fromEnglish ? c.concept.gloss_en : entry.headword,
+      })),
+    )
+  }
 
-  const [best, ...others] = [...phrases, ...wordRenderings]
+  // The whole text first; for a sentence, each of its words too (at most eight), since one
+  // lookup's few results can all go to a single word.
+  const tokens = normalise(text).split(" ")
+  const isSentence = tokens.length > 1
+  // English articles have no Bantu counterpart, so looking them up only finds noise.
+  const words = tokens.filter((t) => !(fromEnglish && articles.has(t)))
+  const queries = [text, ...(isSentence ? [...new Set(words)].slice(0, 8) : [])]
+  let wordRenderings: Rendering[]
+  try {
+    const found = await Promise.all(queries.map((q, i) => lookup(q, i === 0 ? 6 : 3)))
+    const seen = new Set<string>()
+    wordRenderings = found.flat().filter((r) => {
+      const key = r.entryId ?? r.text
+      return seen.has(key) ? false : (seen.add(key), true)
+    })
+  } catch (e) {
+    return { kind: "error", message: e instanceof Error ? e.message : "The lookup failed." }
+  }
+
+  // A full answer must match the whole text. For a single word, a near match (another
+  // spelling, the root) still answers it; for a sentence, matching one of its words does not.
+  const all = [...phrases, ...wordRenderings]
+  const whole = all.filter((r) => normalise(r.matched) === normalise(text))
+  const ranked = [...whole, ...all.filter((r) => !whole.includes(r))]
+  const [best, ...others] = whole.length > 0 || !isSentence ? ranked : []
   if (best) return { kind: "found", best, others }
-  if (phrase.data.machine) return { kind: "machine", machine: phrase.data.machine }
+
+  // Word by word, keep only matches made of words the text contains ("hospital", not "hospitality").
+  // Listed in the order they appear in the text, longer matches first.
+  const inText = new Set(words)
+  const at = (r: Rendering) => normalise(text).indexOf(normalise(r.matched))
+  const parts = all
+    .filter((r) =>
+      normalise(r.matched)
+        .split(" ")
+        .every((w) => inText.has(w)),
+    )
+    .sort((a, b) => at(a) - at(b) || b.matched.length - a.matched.length)
+  const machine = phrase.data.machine
+  if (parts.length > 0) return { kind: "parts", parts, machine }
+  if (machine) return { kind: "machine", machine }
   return { kind: "none" }
 }
