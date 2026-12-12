@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { TrustBadge } from "@/features/trust/components/trust-badge"
 
 import { type Rendering, type TranslateQuery, type Translation, translate } from "../translate"
-import { JsonPanel } from "./json-panel"
+import { ApiCallSheet } from "./api-call-sheet"
 
 const link = "underline underline-offset-4 hover:text-foreground"
 
@@ -60,15 +60,9 @@ export async function TranslationResult({
   return (
     <div className="flex flex-col gap-6">
       {answer(result, query, targetName)}
-      {/* The live "Try it" for developers (US-02): the request behind the answer, and its JSON. */}
-      <details className="group border-t pt-4">
-        <summary className="cursor-pointer text-sm font-medium text-muted-foreground select-none hover:text-foreground">
-          See the API call
-        </summary>
-        <div className="mt-3">
-          <JsonPanel request={result.call.request} json={result.call.json} />
-        </div>
-      </details>
+      <div className="border-t pt-3">
+        <ApiCallSheet call={result.call} />
+      </div>
     </div>
   )
 }

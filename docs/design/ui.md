@@ -11,14 +11,14 @@ Task P0-ENG-07. This is the screen-level design every web task builds from. It f
 
 ## Shared components
 
-| Component        | Where                           | Notes                                                                                                  |
-| ---------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `SiteHeader`     | `components/site-header.tsx`    | Logo left, nav right. Portal: Docs, Sign in. Tools: Review, Contribute, Account, Sign out.             |
-| `TrustBadge`     | `features/trust/` (Phase 1)     | Renders `Trust.status`. Text label always, colour only as a second signal (accessible without colour). |
-| `SourceList`     | `features/trust/` (Phase 1)     | Source name, licence, and model for machine items.                                                     |
-| `JsonPanel`      | `features/translate/` (Phase 1) | Raw response beside the formatted result (US-02). Monospace, copy button with `aria-label`.            |
-| `LanguagePicker` | `features/languages/`           | Base UI Select. Planned languages are listed but disabled, with "planned" text.                        |
-| `ErrorCard`      | `features/*/components`         | The existing pattern: card with `role="alert"`, the message, and one next step.                        |
+| Component        | Where                           | Notes                                                                                                                                |
+| ---------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `SiteHeader`     | `components/site-header.tsx`    | Logo left, nav right. Portal: Docs, Sign in. Tools: Review, Contribute, Account, Sign out.                                           |
+| `TrustBadge`     | `features/trust/` (Phase 1)     | Renders `Trust.status`. Text label always, colour only as a second signal (accessible without colour).                               |
+| `SourceList`     | `features/trust/` (Phase 1)     | Source name, licence, and model for machine items.                                                                                   |
+| `ApiCallSheet`   | `features/translate/` (Phase 1) | "See the API call" under a translator answer opens a right-hand sheet with the request and its raw JSON (US-02), with a copy button. |
+| `LanguagePicker` | `features/languages/`           | Base UI Select. Planned languages are listed but disabled, with "planned" text.                                                      |
+| `ErrorCard`      | `features/*/components`         | The existing pattern: card with `role="alert"`, the message, and one next step.                                                      |
 
 ### Trust badge
 
@@ -57,7 +57,7 @@ Task P0-ENG-07. This is the screen-level design every web task builds from. It f
 
 ### Try it, now the home translator (US-02, P1-WEB-02)
 
-The `/try` page was folded into the translator on the home page (it redirects to `/`). Under every answer, a collapsed "See the API call" shows the `GET /v1/lookup` request behind it and the raw JSON, with a copy button.
+The `/try` page was folded into the translator on the home page (it redirects to `/`). Under every answer, "See the API call" opens a side sheet showing the `GET /v1/lookup` request behind it and the raw JSON, with a copy button.
 
 ### Entry `/entries/[id]` (US-16)
 
