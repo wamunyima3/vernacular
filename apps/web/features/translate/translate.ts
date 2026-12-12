@@ -25,14 +25,18 @@ export type Rendering = {
   matched: string
 }
 
-export type Translation =
+/** The API call behind an answer, so a developer can see and repeat it. */
+export type ApiCall = { request: string; json: string }
+
+type Answer =
   | { kind: "found"; best: Rendering; others: Rendering[] }
   | { kind: "machine"; machine: Schemas["MachineTranslation"] }
   /** Nothing translates the whole text, but the dictionary knows some of its words. */
   | { kind: "parts"; parts: Rendering[]; machine?: Schemas["MachineTranslation"] }
   | { kind: "none" }
-  | { kind: "sign-in" }
-  | { kind: "error"; message: string }
+
+export type Translation =
+  (Answer & { call: ApiCall }) | { kind: "sign-in" } | { kind: "error"; message: string }
 
 /** Text compared the way a reader would: case, accents, punctuation and spacing ignored. */
 export const normalise = (s: string) =>
@@ -67,11 +71,16 @@ export async function translate({ from, to, text }: TranslateQuery): Promise<Tra
   const fromEnglish = from === english
   /** Dictionary words for q (GET /v1/lookup), each read as a rendering into the target. */
   const lookup = async (q: string, limit: number) => {
+    const query = { q, from, to, min_status: portalMinStatus, limit: String(limit) }
     const { data, error } = await api.GET("/v1/lookup", {
-      params: { query: { q, from, to: [to], min_status: portalMinStatus, limit } },
+      params: { query: { ...query, to: [to], limit } },
     })
     if (!data) throw new Error(error.message)
-    return data.data.flatMap((c) =>
+    const call: ApiCall = {
+      request: `GET /v1/lookup?${new URLSearchParams(query)}`,
+      json: JSON.stringify(data, null, 2),
+    }
+    const renderings = data.data.flatMap((c) =>
       c.entries.map((entry): Rendering => ({
         // English → language: the word; language → English: its English meaning.
         text: fromEnglish ? entry.headword : c.concept.gloss_en,
@@ -82,6 +91,7 @@ export async function translate({ from, to, text }: TranslateQuery): Promise<Tra
         matched: fromEnglish ? c.concept.gloss_en : entry.headword,
       })),
     )
+    return { renderings, call }
   }
 
   // The whole text first; for a sentence, each of its words too (at most eight), since one
@@ -92,13 +102,18 @@ export async function translate({ from, to, text }: TranslateQuery): Promise<Tra
   const words = tokens.filter((t) => !(fromEnglish && articles.has(t)))
   const queries = [text, ...(isSentence ? [...new Set(words)].slice(0, 8) : [])]
   let wordRenderings: Rendering[]
+  let call: ApiCall
   try {
     const found = await Promise.all(queries.map((q, i) => lookup(q, i === 0 ? 6 : 3)))
+    // The whole-text lookup is the call to show; the per-word ones have the same shape.
+    call = found[0]!.call
     const seen = new Set<string>()
-    wordRenderings = found.flat().filter((r) => {
-      const key = r.entryId ?? r.text
-      return seen.has(key) ? false : (seen.add(key), true)
-    })
+    wordRenderings = found
+      .flatMap((f) => f.renderings)
+      .filter((r) => {
+        const key = r.entryId ?? r.text
+        return seen.has(key) ? false : (seen.add(key), true)
+      })
   } catch (e) {
     return { kind: "error", message: e instanceof Error ? e.message : "The lookup failed." }
   }
@@ -109,7 +124,7 @@ export async function translate({ from, to, text }: TranslateQuery): Promise<Tra
   const whole = all.filter((r) => normalise(r.matched) === normalise(text))
   const ranked = [...whole, ...all.filter((r) => !whole.includes(r))]
   const [best, ...others] = whole.length > 0 || !isSentence ? ranked : []
-  if (best) return { kind: "found", best, others }
+  if (best) return { kind: "found", best, others, call }
 
   // Word by word, keep only matches made of words the text contains ("hospital", not "hospitality").
   // Listed in the order they appear in the text, longer matches first.
@@ -123,7 +138,7 @@ export async function translate({ from, to, text }: TranslateQuery): Promise<Tra
     )
     .sort((a, b) => at(a) - at(b) || b.matched.length - a.matched.length)
   const machine = phrase.data.machine
-  if (parts.length > 0) return { kind: "parts", parts, machine }
-  if (machine) return { kind: "machine", machine }
-  return { kind: "none" }
+  if (parts.length > 0) return { kind: "parts", parts, machine, call }
+  if (machine) return { kind: "machine", machine, call }
+  return { kind: "none", call }
 }

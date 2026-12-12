@@ -38,7 +38,7 @@ export async function ReleaseList() {
       <NoticeCard
         title="No releases yet."
         actions={
-          <Button nativeButton={false} render={<Link href="/try" />}>
+          <Button nativeButton={false} render={<Link href="/" />}>
             Try the live data
           </Button>
         }

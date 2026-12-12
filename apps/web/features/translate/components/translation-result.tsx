@@ -6,7 +6,8 @@ import { Loading } from "@/components/skeletons"
 import { Skeleton } from "@/components/ui/skeleton"
 import { TrustBadge } from "@/features/trust/components/trust-badge"
 
-import { type Rendering, type TranslateQuery, translate } from "../translate"
+import { type Rendering, type TranslateQuery, type Translation, translate } from "../translate"
+import { JsonPanel } from "./json-panel"
 
 const link = "underline underline-offset-4 hover:text-foreground"
 
@@ -54,7 +55,25 @@ export async function TranslationResult({
   targetName: string
 }) {
   const result = await translate(query)
+  if (result.kind === "sign-in" || result.kind === "error") return answer(result, query, targetName)
 
+  return (
+    <div className="flex flex-col gap-6">
+      {answer(result, query, targetName)}
+      {/* The live "Try it" for developers (US-02): the request behind the answer, and its JSON. */}
+      <details className="group border-t pt-4">
+        <summary className="cursor-pointer text-sm font-medium text-muted-foreground select-none hover:text-foreground">
+          See the API call
+        </summary>
+        <div className="mt-3">
+          <JsonPanel request={result.call.request} json={result.call.json} />
+        </div>
+      </details>
+    </div>
+  )
+}
+
+function answer(result: Translation, query: TranslateQuery, targetName: string) {
   switch (result.kind) {
     case "sign-in":
       return (
