@@ -2,7 +2,7 @@ import type { Schemas } from "@vernacular/api-client"
 
 import { cn } from "cn"
 
-import { minStatuses } from "@/lib/min-status"
+import { minStatuses, portalMinStatus } from "@/lib/min-status"
 import { LanguageField } from "@/components/language-field"
 import { Button } from "@/components/ui/button"
 import { Field, FieldLabel } from "@/components/ui/field"
@@ -40,20 +40,19 @@ export function TryForm({
     >
       <LanguageField languages={languages} defaultValue={query?.language} />
       <Field>
-        <FieldLabel htmlFor="q">Word</FieldLabel>
+        <FieldLabel htmlFor="q">Word or English meaning</FieldLabel>
         <Input
           id="q"
           name="q"
           type="search"
           required
           maxLength={100}
-          placeholder="amenshi"
+          placeholder="amenshi, or water"
           defaultValue={query?.q}
           autoComplete="off"
         />
       </Field>
-      {/* The home page shows unchecked words too, each with its badge, so a first search finds something. */}
-      {compact && <input type="hidden" name="min_status" value="sourced" />}
+      {compact && <input type="hidden" name="min_status" value={portalMinStatus} />}
       {!compact && (
         <Field>
           <FieldLabel htmlFor="min_status">Show</FieldLabel>

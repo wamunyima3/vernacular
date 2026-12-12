@@ -24,7 +24,9 @@ const matchLabels: Record<Schemas["Match"], string> = {
 
 /**
  * Calls GET /v1/entries/search as the visitor and shows the result two ways: formatted,
- * and as the raw JSON. Side by side on wide screens, as tabs on phones.
+ * and as the raw JSON. Side by side on wide screens, as tabs on phones. When no word in the
+ * language matches, the query is tried as English through GET /v1/lookup, since visitors
+ * often type the English word they want translated.
  */
 export async function TryResults({
   query,
@@ -46,15 +48,33 @@ export async function TryResults({
   }
   if (!data) return <ErrorCard title="Search failed" message={apiErrorMessage(error)} />
 
-  const request = `GET /v1/entries/search?${searchParamsOf(query)}`
-  const json = <JsonPanel json={JSON.stringify(data, null, 2)} request={request} />
+  let request = `GET /v1/entries/search?${searchParamsOf(query)}`
+  let body: unknown = data
+  let hits = data.data.map((h) => ({ entry: h.entry, label: matchLabels[h.match] }))
+  if (hits.length === 0) {
+    const english = await api.GET("/v1/lookup", {
+      params: {
+        query: { q: query.q, from: "eng", to: [query.language], min_status: query.minStatus },
+      },
+    })
+    const found = (english.data?.data ?? []).flatMap((c) =>
+      c.entries.map((entry) => ({ entry, label: `Means “${c.concept.gloss_en}” in English` })),
+    )
+    if (found.length > 0) {
+      hits = found
+      body = english.data
+      request = `GET /v1/lookup?${new URLSearchParams({ q: query.q, from: "eng", to: query.language, min_status: query.minStatus })}`
+    }
+  }
+
+  const json = <JsonPanel json={JSON.stringify(body, null, 2)} request={request} />
   const result =
-    data.data.length === 0 ? (
+    hits.length === 0 ? (
       <NoResults query={query} languageName={languageName} />
     ) : (
       <ol className="flex flex-col gap-3">
-        {data.data.map((hit) => (
-          <Hit key={hit.entry.id} hit={hit} minStatus={query.minStatus} />
+        {hits.map((hit) => (
+          <Hit key={hit.entry.id} {...hit} minStatus={query.minStatus} />
         ))}
       </ol>
     )
@@ -78,10 +98,12 @@ export async function TryResults({
 }
 
 function Hit({
-  hit: { match, entry },
+  entry,
+  label,
   minStatus,
 }: {
-  hit: Schemas["EntryHit"]
+  entry: Schemas["EntryHit"]["entry"]
+  label: string
   minStatus: Schemas["MinStatus"]
 }) {
   const wordClass = wordClassLabel(entry)
@@ -104,7 +126,7 @@ function Hit({
           </li>
         ))}
       </ul>
-      <p className="text-xs text-muted-foreground">{matchLabels[match]}</p>
+      <p className="text-xs text-muted-foreground">{label}</p>
     </li>
   )
 }
@@ -130,7 +152,7 @@ function NoResults({ query, languageName }: { query: TryQuery; languageName: str
     >
       {strict
         ? "Unverified words may exist, from sources or machine translation."
-        : "Nothing matches, even among unchecked words."}
+        : "Nothing matches, as a word or as its English meaning, even among unchecked words."}
     </NoticeCard>
   )
 }
