@@ -10,10 +10,10 @@ Words, phrases, examples and reviews are contributed through the web app's contr
 
 1. Read [AGENTS.md](AGENTS.md). It holds the conventions, the definition of done and the commit rules.
 2. Pick an unchecked task in [tasks.md](tasks.md), or open an issue for work that is not listed yet.
-3. Set up locally (see the README quickstart), then branch from `main`: `feat/<task-id>-short-name`.
+3. Set up locally (see the README quickstart), then branch from `dev`: `feat/<task-id>-short-name`.
 4. Build the task as a vertical slice: contract → db → api → web → verify.
 5. Run `make check` before pushing. Git hooks (lefthook) run formatters and linters on staged files, and check the commit message format.
-6. Open a PR against `main` using the checklist below.
+6. Open a PR against `dev` using the checklist below. Changes reach users by promotion, never by a PR straight to `staging` or `main` (see [AGENTS.md §6](AGENTS.md#6-commits)).
 
 ### PR checklist
 

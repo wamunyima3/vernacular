@@ -89,6 +89,20 @@ Read first: [tasks.md](tasks.md) → [docs/architecture.md](docs/architecture.md
 - **No AI co-author or attribution trailers** in commit messages.
 - Do not commit `.env` files, keys or data dumps.
 
+### Branches
+
+Work flows one way: `dev` → `staging` → `main`.
+
+| Branch    | Holds                                | Changes arrive by                        |
+| --------- | ------------------------------------ | ---------------------------------------- |
+| `dev`     | Integrated work in progress          | Commits, or PRs from feature branches    |
+| `staging` | What is being checked before release | A PR from `dev`, once CI passes on `dev` |
+| `main`    | What is released                     | A PR from `staging`, once checked there  |
+
+- Never commit or open a PR straight to `staging` or `main`, and never merge backwards (`main` → `dev`) except to level the branches after a hotfix.
+- CI runs on pushes to all three branches and on every PR.
+- A hotfix branches from `main`, merges to `main`, and is then merged down into `staging` and `dev` the same day.
+
 ## 7. Commands
 
 | Command                 | What it does                                                                       |
