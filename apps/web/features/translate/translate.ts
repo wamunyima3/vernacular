@@ -50,6 +50,21 @@ export const normalise = (s: string) =>
     .trim()
 
 /**
+ * What to look up: the whole text first; for a sentence, each of its words too (at most
+ * eight), since one lookup's few results can all go to a single word.
+ */
+function planLookups(text: string, fromEnglish: boolean) {
+  const tokens = normalise(text).split(" ")
+  const isSentence = tokens.length > 1
+  // English articles have no Bantu counterpart, so looking them up only finds noise.
+  const words = tokens.filter((t) => !(fromEnglish && articles.has(t)))
+  // /v1/lookup takes at most 100 characters; longer text is a sentence, looked up by its words.
+  const wordQueries = isSentence ? [...new Set(words.length > 0 ? words : tokens)].slice(0, 8) : []
+  const queries = text.length <= lookupMaxLength ? [text, ...wordQueries] : wordQueries
+  return { isSentence, words, queries }
+}
+
+/**
  * Translates as the visitor, best evidence first: a verified phrase (POST /v1/translate),
  * then dictionary words (GET /v1/lookup, from the portal's default level up, each with its
  * trust), then a labelled machine translation when the server has a model. Never invents
@@ -95,15 +110,7 @@ export async function translate({ from, to, text }: TranslateQuery): Promise<Tra
     return { renderings, call }
   }
 
-  // The whole text first; for a sentence, each of its words too (at most eight), since one
-  // lookup's few results can all go to a single word.
-  const tokens = normalise(text).split(" ")
-  const isSentence = tokens.length > 1
-  // English articles have no Bantu counterpart, so looking them up only finds noise.
-  const words = tokens.filter((t) => !(fromEnglish && articles.has(t)))
-  // /v1/lookup takes at most 100 characters; longer text is a sentence, looked up by its words.
-  const wordQueries = isSentence ? [...new Set(words.length > 0 ? words : tokens)].slice(0, 8) : []
-  const queries = text.length <= lookupMaxLength ? [text, ...wordQueries] : wordQueries
+  const { isSentence, words, queries } = planLookups(text, fromEnglish)
   let wordRenderings: Rendering[]
   let call: ApiCall
   try {
