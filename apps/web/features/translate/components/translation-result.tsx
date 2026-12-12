@@ -60,7 +60,8 @@ export async function TranslationResult({
   return (
     <div className="flex flex-col gap-6">
       {answer(result, query, targetName)}
-      <div className="border-t pt-3">
+      {/* Pinned to the bottom of the pane while the answer scrolls above it. */}
+      <div className="sticky -bottom-5 -mx-5 -mb-5 border-t bg-muted px-5 py-3">
         <ApiCallSheet call={result.call} />
       </div>
     </div>

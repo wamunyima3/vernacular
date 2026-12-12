@@ -9,6 +9,7 @@ import { apiForVisitor } from "../auth/session"
 export const english = "eng"
 
 const articles = new Set(["the", "a", "an"])
+const lookupMaxLength = 100 // contracts/openapi.yaml, /v1/lookup q
 
 export type TranslateQuery = { from: string; to: string; text: string }
 
@@ -100,11 +101,13 @@ export async function translate({ from, to, text }: TranslateQuery): Promise<Tra
   const isSentence = tokens.length > 1
   // English articles have no Bantu counterpart, so looking them up only finds noise.
   const words = tokens.filter((t) => !(fromEnglish && articles.has(t)))
-  const queries = [text, ...(isSentence ? [...new Set(words)].slice(0, 8) : [])]
+  // /v1/lookup takes at most 100 characters; longer text is a sentence, looked up by its words.
+  const wordQueries = isSentence ? [...new Set(words.length > 0 ? words : tokens)].slice(0, 8) : []
+  const queries = text.length <= lookupMaxLength ? [text, ...wordQueries] : wordQueries
   let wordRenderings: Rendering[]
   let call: ApiCall
   try {
-    const found = await Promise.all(queries.map((q, i) => lookup(q, i === 0 ? 6 : 3)))
+    const found = await Promise.all(queries.map((q) => lookup(q, q === text ? 6 : 3)))
     // The whole-text lookup is the call to show; the per-word ones have the same shape.
     call = found[0]!.call
     const seen = new Set<string>()
