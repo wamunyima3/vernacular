@@ -2,7 +2,7 @@
 
 import { ArrowLeftRight, X } from "lucide-react"
 import { useRouter } from "next/navigation"
-import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react"
+import { useEffect, useRef, useState, useTransition } from "react"
 
 import { cn } from "cn"
 
@@ -56,14 +56,6 @@ export function Translator({
     )
   }
   const box = useRef<HTMLTextAreaElement>(null)
-  // The box grows with its own text, line by line, up to its max height, then scrolls.
-  // It never resizes because of the answer.
-  useLayoutEffect(() => {
-    const el = box.current
-    if (!el) return
-    el.style.height = "auto"
-    el.style.height = `${el.scrollHeight}px`
-  }, [text])
   useEffect(() => {
     // Text typed before the page finished loading is in the box but not in state: adopt it.
     const typed = box.current?.value ?? ""
@@ -121,8 +113,8 @@ export function Translator({
         />
       </div>
 
-      <div className="grid items-start gap-3 md:grid-cols-2">
-        <div className="flex min-h-56 flex-col rounded-xl border bg-card focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
+      <div className="grid gap-3 md:grid-cols-2">
+        <div className="flex h-80 flex-col rounded-xl border md:h-[28rem] bg-card focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
           <label htmlFor="q" className="sr-only">
             Text to translate
           </label>
@@ -140,8 +132,7 @@ export function Translator({
               setText(e.target.value)
               go(from, to, e.target.value, typingDelay)
             }}
-            rows={3}
-            className="max-h-[60vh] min-h-40 resize-none overflow-y-auto bg-transparent p-5 text-2xl outline-none placeholder:text-muted-foreground"
+            className="min-h-0 flex-1 resize-none overflow-y-auto overscroll-contain bg-transparent p-5 text-2xl outline-none placeholder:text-muted-foreground"
           />
           <div className="flex items-center justify-between gap-2 px-3 pb-3">
             {text ? (
@@ -176,7 +167,8 @@ export function Translator({
           aria-live="polite"
           aria-busy={pending}
           className={cn(
-            "min-h-56 rounded-xl bg-muted p-5 transition-opacity duration-200",
+            // Same fixed height as the input; long answers scroll inside it.
+            "h-80 overflow-y-auto overscroll-contain rounded-xl bg-muted p-5 transition-opacity duration-200 md:h-[28rem]",
             // Dim only when an answer is slow; most arrive before the 300 ms delay ends.
             pending ? "opacity-60 delay-300" : "delay-0",
           )}

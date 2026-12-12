@@ -6,7 +6,8 @@ import { Loading } from "@/components/skeletons"
 import { Skeleton } from "@/components/ui/skeleton"
 import { TrustBadge } from "@/features/trust/components/trust-badge"
 
-import { type Rendering, type TranslateQuery, translate } from "../translate"
+import { type Rendering, type TranslateQuery, type Translation, translate } from "../translate"
+import { ApiCallSheet } from "./api-call-sheet"
 
 const link = "underline underline-offset-4 hover:text-foreground"
 
@@ -54,7 +55,20 @@ export async function TranslationResult({
   targetName: string
 }) {
   const result = await translate(query)
+  if (result.kind === "sign-in" || result.kind === "error") return answer(result, query, targetName)
 
+  return (
+    <div className="flex flex-col gap-6">
+      {answer(result, query, targetName)}
+      {/* Pinned to the bottom of the pane while the answer scrolls above it. */}
+      <div className="sticky -bottom-5 -mx-5 -mb-5 border-t bg-muted px-5 py-3">
+        <ApiCallSheet call={result.call} />
+      </div>
+    </div>
+  )
+}
+
+function answer(result: Translation, query: TranslateQuery, targetName: string) {
   switch (result.kind) {
     case "sign-in":
       return (

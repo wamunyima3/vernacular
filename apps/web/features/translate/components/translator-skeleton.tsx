@@ -19,8 +19,8 @@ export function TranslatorSkeleton() {
           {row}
         </div>
         <div className="grid gap-3 md:grid-cols-2">
-          <Skeleton className="h-56 rounded-xl" />
-          <Skeleton className="h-56 rounded-xl" />
+          <Skeleton className="h-80 rounded-xl md:h-[28rem]" />
+          <Skeleton className="h-80 rounded-xl md:h-[28rem]" />
         </div>
       </div>
     </Loading>

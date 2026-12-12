@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: join(import.meta.dirname, "../.."),
   cacheComponents: true,
+  // Try it became the translator on the home page; keep old links working.
+  async redirects() {
+    return [{ source: "/try", destination: "/", permanent: true }]
+  },
   partialPrefetching: true,
   experimental: {
     // Permission documents (10 MB) go through a server action and the proxy.
