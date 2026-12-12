@@ -55,7 +55,18 @@ export function Translator({
       delay,
     )
   }
-  useEffect(() => () => clearTimeout(timer.current), [])
+  const box = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    // Text typed before the page finished loading is in the box but not in state: adopt it.
+    const typed = box.current?.value ?? ""
+    if (typed !== initialText) {
+      setText(typed)
+      go(initialFrom, initialTo, typed, typingDelay)
+    }
+    return () => clearTimeout(timer.current)
+    // Runs once, on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   /** Sets one side, keeping exactly one side English. */
   const choose = (side: "from" | "to", code: string) => {
@@ -108,6 +119,7 @@ export function Translator({
             Text to translate
           </label>
           <textarea
+            ref={box}
             id="q"
             name="q"
             value={text}

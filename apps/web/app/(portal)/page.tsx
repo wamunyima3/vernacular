@@ -43,10 +43,13 @@ async function TranslatorSection({
   }
   const text = pick(params.q).trim().slice(0, 500)
 
+  // The result's Suspense is not keyed by the text: while the next result loads, the last
+  // one stays (dimmed by the translator) instead of flashing back to the skeleton, which
+  // shows only on first load.
   return (
     <Translator languages={languages} from={from} to={to} text={text}>
       {text && (
-        <Suspense key={`${from} ${to} ${text}`} fallback={<TranslationResultSkeleton />}>
+        <Suspense fallback={<TranslationResultSkeleton />}>
           <TranslationResult
             query={{ from, to, text }}
             targetName={languages.find((l) => l.code === to)?.name ?? to}
